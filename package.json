@@ -10,8 +10,7 @@
     "start": "node node_modules/react-native/cli.js start",
     "test": "jest",
     "storybook": "storybook start -p 7008",
-    "eslint": "eslint .",
-    "prepare": "bob build"
+    "eslint": "eslint ."
   },
   "husky": {
     "hooks": {
