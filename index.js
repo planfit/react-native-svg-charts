@@ -1,38 +1,9 @@
-/* eslint-disable no-unused-vars */
+// react-native-gesture-handler must be imported before anything else
+import 'react-native-gesture-handler'
 
-import React from 'react'
-import { AppRegistry, Text, View } from 'react-native'
+import { AppRegistry } from 'react-native'
+import StorybookUIRoot from './.rnstorybook'
 
-const App = () => {
-    return (
-        <View
-            style={{
-                flex: 1,
-                justifyContent: 'center',
-            }}
-        >
-            <Text
-                style={{
-                    fontSize: 22,
-                    textAlign: 'center',
-                }}
-            >
-                {'Welcome to "react-native-svg-charts". \n' + 'To see showcases of all our charts\n'}
-            </Text>
-            <Text
-                style={{
-                    fontSize: 14,
-                    alignSelf: 'center',
-                }}
-            >
-                {'• Stop your packager \n' +
-                    '• run "yarn storybook" \n' +
-                    '• Go to "localhost:7008" in your browser\n' +
-                    '• reload your device \n' +
-                    '• browse our charts'}
-            </Text>
-        </View>
-    )
-}
-
-AppRegistry.registerComponent('react-native-svg-charts', () => App)
+// The showcase app *is* Storybook now — the on-device UI replaces the old
+// browser-driven UI that used to run on localhost:7008.
+AppRegistry.registerComponent('react-native-svg-charts', () => StorybookUIRoot)
