@@ -1,56 +1,65 @@
 # react-native-svg-charts
 
-[![version](https://img.shields.io/npm/v/react-native-svg-charts.svg)](https://www.npmjs.com/package/react-native-svg-charts)
-[![downloads](https://img.shields.io/npm/dm/react-native-svg-charts.svg)](https://www.npmjs.com/package/react-native-svg-charts)
-[![license](https://img.shields.io/npm/l/react-native-svg-charts.svg)](https://www.npmjs.com/package/react-native-svg-charts)
-
-Welcome to react-native-svg-charts!
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
 `react-native-svg-charts` provides SVG Charts support to React Native on iOS and Android, and a compatibility layer for the web.
 
-### Looking for maintainers! I alone don't have the time to maintain this library anymore. Preferably looking for somebody who uses this library in their proffesional work (how I originally got the time to maintain).
+> **Planfit fork** of [`JesperLekland/react-native-svg-charts`](https://github.com/JesperLekland/react-native-svg-charts), which is no longer maintained upstream.
+> This fork is kept working against current React Native / React versions and is **not published to npm** —
+> install it straight from GitHub (see [Getting Started](#getting-started)).
 
-### version 5 is now available!
+## Version 6
 
-A much improved decorator system has been introduced, allowing for greater flexibility and less complexity.
-See [releases](https://github.com/JesperLekland/react-native-svg-charts/releases) for more information.
+- React Native 0.83 / React 19 support
+- Storybook now runs **on-device** (`@storybook/react-native`) instead of in the browser
+- `lib/` is pre-built with [`react-native-builder-bob`](https://github.com/callstack/react-native-builder-bob) and committed to the repo, and the `prepare` script was removed — so the package installs without running any build step (needed for pnpm strict / `ignore-scripts` setups)
+
+See [CHANGELOG.md](./CHANGELOG.md) for the full history.
 
 ---
 
-In order to not bloat this README too much we've moved some examples over to
-[`react-native-svg-charts-examples`](https://github.com/JesperLekland/react-native-svg-charts-examples).
-There we will try to showcase the really cool things you can do with this library.
-This README will try to keep things as simple as possible so that everybody can get up and running as fast as possible.
+This README keeps things as simple as possible so that everybody can get up and running fast.
+For richer examples, run the on-device Storybook in this repo (see [Running](#running)) — every chart has stories in
+[`storybook/stories`](./storybook/stories). The old upstream
+[`react-native-svg-charts-examples`](https://github.com/JesperLekland/react-native-svg-charts-examples) repo is still a
+useful reference, but it targets version 5 and is no longer updated.
 
 ## Prerequisites
 
-This library uses [react-native-svg](https://github.com/react-native-community/react-native-svg)
-to render its graphs. Therefore this library needs to be installed **AND** linked into your project to work.
+This library uses [react-native-svg](https://github.com/software-mansion/react-native-svg)
+to render its graphs, so it has to be installed in your app as well.
 
-Other than the above dependency this library uses pure javascript and supports both iOS and Android
+| Peer dependency  | Supported version |
+| ---------------- | ----------------- |
+| react            | >= 18.2.0         |
+| react-native     | >= 0.71.0         |
+| react-native-svg | >= 15.12.0        |
+
+Other than the above dependency this library is pure JavaScript and supports both iOS and Android.
 
 ## Getting Started
 
-> Make sure to follow the installation mentioned in the [Prerequisites](#Prerequisites)
+> Make sure to install the [Prerequisites](#prerequisites) first.
 
-Then you can install the library using either yarn:
+This fork is installed directly from GitHub. Pin a commit (or tag) so installs stay reproducible:
 
-```
-yarn add react-native-svg-charts
+```bash
+# pnpm
+pnpm add react-native-svg-charts@github:planfit/react-native-svg-charts#<commit-sha>
+
+# yarn
+yarn add react-native-svg-charts@github:planfit/react-native-svg-charts#<commit-sha>
 ```
 
-or npm:
-
-```
-npm install --save react-native-svg-charts
-```
+Because `lib/` is committed and there is no `prepare` script, nothing is built at install time — the package
+works as-is under pnpm's strict node_modules layout and with lifecycle scripts disabled.
 
 Now you're good to go!
 
 ## Motivation
 
 Creating beautiful graphs in React Native shouldn't be hard or require a ton of knowledge.
-We use [react-native-svg](https://github.com/react-native-community/react-native-svg) in order to render our SVG's and to provide you with great extensibility.
+We use [react-native-svg](https://github.com/software-mansion/react-native-svg) in order to render our SVG's and to provide you with great extensibility.
 We utilize the very popular [d3](https://d3js.org/) library to create our SVG paths and to calculate the coordinates.
 
 We built this library to be as extensible as possible while still providing you with the most common charts and data visualization tools out of the box.
@@ -62,26 +71,38 @@ Feedback and PR's are more than welcome 🙂
 
 ## Running
 
-If you want to test out the library you can clone this repository and run it.
-We suggest that you test out the [storybooks](https://github.com/storybooks/storybook) that we've implemented.
-Most of the charts are implemented with [knobs](https://github.com/storybooks/storybook/tree/master/addons/knobs) so that you can tweak most properties and see their behavior live.
+The repo ships a showcase app whose root **is** [Storybook](https://storybook.js.org/) — every chart is a story, and the
+on-device controls/actions addons let you tweak props and see the behavior live. There is no browser UI on `localhost:7008`
+anymore; everything happens in the app.
 
 Clone the repo and run the following:
 
 ```bash
 yarn
 
-# for iOS
-(cd ios && pod install)
-react-native run-ios
-
-# for Android
-react-native run-android
-
+# start Metro (also regenerates the story list first)
 yarn storybook
 
-# and then reload your device
+# in another terminal — for iOS
+(cd ios && bundle install && bundle exec pod install)
+yarn react-native run-ios
+
+# for Android
+yarn react-native run-android
 ```
+
+Stories live in [`storybook/stories`](./storybook/stories) and are picked up from `**/*.stories.js`
+(see [`.rnstorybook/main.js`](./.rnstorybook/main.js)). If you add a new story file, re-run `yarn storybook-generate`
+(or just restart `yarn storybook`) so it gets registered.
+
+Other useful scripts:
+
+| Script                    | Description                                                          |
+| ------------------------- | -------------------------------------------------------------------- |
+| `yarn build`              | Build the publishable `lib/` output with `react-native-builder-bob`  |
+| `yarn test`               | Run the Jest suite (including the story smoke tests in `__smoke__`)  |
+| `yarn eslint`             | Lint the project                                                     |
+| `yarn storybook-generate` | Regenerate `.rnstorybook/storybook.requires.js` from the story files |
 
 ## Common Props
 
@@ -92,10 +113,10 @@ yarn storybook
 | xAccessor         | ({ index }) => index                     | Same as `yAccessor` but returns the x-value of that entry                                                                                                                                                                                                      |
 | yScale            | d3Scale.scaleLinear                      | A function that determines the scale of said axis (only tested with scaleLinear, scaleTime & scaleBand )                                                                                                                                                       |
 | xScale            | d3Scale.scaleLinear                      | Same as `yScale` but for the x axis                                                                                                                                                                                                                            |
-| svg               | `{}`                                     | an object containing all the props that should be passed down to the underlying `react-native-svg` component. [See available props](https://github.com/react-native-community/react-native-svg#common-props)                                                   |
+| svg               | `{}`                                     | an object containing all the props that should be passed down to the underlying `react-native-svg` component. [See available props](https://github.com/software-mansion/react-native-svg#common-props)                                                         |
 | animate           | false                                    | PropTypes.bool                                                                                                                                                                                                                                                 |
 | animationDuration | 300                                      | PropTypes.number                                                                                                                                                                                                                                               |
-| style             | undefined                                | Supports all [ViewStyleProps](https://facebook.github.io/react-native/docs/view-style-props)                                                                                                                                                            |
+| style             | undefined                                | Supports all [ViewStyleProps](https://reactnative.dev/docs/view-style-props)                                                                                                                                                                                   |
 | curve             | d3.curveLinear                           | A function like [this](https://github.com/d3/d3-shape#curves)                                                                                                                                                                                                  |
 | contentInset      | { top: 0, left: 0, right: 0, bottom: 0 } | An object that specifies how much fake "margin" to use inside of the SVG canvas. This is particularly helpful on Android where `overflow: "visible"` isn't supported and might cause clipping. Note: important to have same contentInset on axis's and chart   |
 | numberOfTicks     | 10                                       | We use [d3-array](https://github.com/d3/d3-array#ticks) to evenly distribute the grid and dataPoints on the yAxis. This prop specifies how many "ticks" we should try to render. Note: important that this prop is the same on both the chart and on the yAxis |
@@ -121,20 +142,20 @@ yarn storybook
 
 This library currently provides the following components
 
--   [Area](#areachart)
--   [StackedAreaChart](#stackedareachart)
--   [Bar](#barchart)
--   [StackedBarChart](#stackedbarchart)
--   [Line](#linechart)
--   [Pie](#piechart)
--   [ProgressCircle](#progresscircle)
--   [YAxis](#yaxis)
--   [XAxis](#xaxis)
+- [Area](#areachart)
+- [StackedAreaChart](#stackedareachart)
+- [Bar](#barchart)
+- [StackedBarChart](#stackedbarchart)
+- [Line](#linechart)
+- [Pie](#piechart)
+- [ProgressCircle](#progresscircle)
+- [YAxis](#yaxis)
+- [XAxis](#xaxis)
 
 Also see
 
--   [Children](#children)
--   [Grid](#grid)
+- [Children](#children)
+- [Grid](#grid)
 
 ### AreaChart
 
@@ -143,26 +164,23 @@ Also see
 #### Example
 
 ```jsx
-import React from 'react'
 import { AreaChart, Grid } from 'react-native-svg-charts'
 import * as shape from 'd3-shape'
 
-class AreaChartExample extends React.PureComponent {
-    render() {
-        const data = [50, 10, 40, 95, -4, -24, 85, 91, 35, 53, -53, 24, 50, -20, -80]
+const AreaChartExample = () => {
+    const data = [50, 10, 40, 95, -4, -24, 85, 91, 35, 53, -53, 24, 50, -20, -80]
 
-        return (
-            <AreaChart
-                style={{ height: 200 }}
-                data={data}
-                contentInset={{ top: 30, bottom: 30 }}
-                curve={shape.curveNatural}
-                svg={{ fill: 'rgba(134, 65, 244, 0.8)' }}
-            >
-                <Grid />
-            </AreaChart>
-        )
-    }
+    return (
+        <AreaChart
+            style={{ height: 200 }}
+            data={data}
+            contentInset={{ top: 30, bottom: 30 }}
+            curve={shape.curveNatural}
+            svg={{ fill: 'rgba(134, 65, 244, 0.8)' }}
+        >
+            <Grid />
+        </AreaChart>
+    )
 }
 ```
 
@@ -190,64 +208,61 @@ Use the `svgs` prop to pass in `react-native-svg` compliant props to each area.
 #### Example
 
 ```jsx
-import React from 'react'
 import { StackedAreaChart } from 'react-native-svg-charts'
 import * as shape from 'd3-shape'
 
-class StackedAreaExample extends React.PureComponent {
-    render() {
-        const data = [
-            {
-                month: new Date(2015, 0, 1),
-                apples: 3840,
-                bananas: 1920,
-                cherries: 960,
-                dates: 400,
-            },
-            {
-                month: new Date(2015, 1, 1),
-                apples: 1600,
-                bananas: 1440,
-                cherries: 960,
-                dates: 400,
-            },
-            {
-                month: new Date(2015, 2, 1),
-                apples: 640,
-                bananas: 960,
-                cherries: 3640,
-                dates: 400,
-            },
-            {
-                month: new Date(2015, 3, 1),
-                apples: 3320,
-                bananas: 480,
-                cherries: 640,
-                dates: 400,
-            },
-        ]
+const StackedAreaExample = () => {
+    const data = [
+        {
+            month: new Date(2015, 0, 1),
+            apples: 3840,
+            bananas: 1920,
+            cherries: 960,
+            dates: 400,
+        },
+        {
+            month: new Date(2015, 1, 1),
+            apples: 1600,
+            bananas: 1440,
+            cherries: 960,
+            dates: 400,
+        },
+        {
+            month: new Date(2015, 2, 1),
+            apples: 640,
+            bananas: 960,
+            cherries: 3640,
+            dates: 400,
+        },
+        {
+            month: new Date(2015, 3, 1),
+            apples: 3320,
+            bananas: 480,
+            cherries: 640,
+            dates: 400,
+        },
+    ]
 
-        const colors = ['#8800cc', '#aa00ff', '#cc66ff', '#eeccff']
-        const keys = ['apples', 'bananas', 'cherries', 'dates']
-        const svgs = [
-            { onPress: () => console.log('apples') },
-            { onPress: () => console.log('bananas') },
-            { onPress: () => console.log('cherries') },
-            { onPress: () => console.log('dates') },
-        ]
+    const colors = ['#8800cc', '#aa00ff', '#cc66ff', '#eeccff']
+    const keys = ['apples', 'bananas', 'cherries', 'dates']
+    const svgs = [
+        { onPress: () => console.log('apples') },
+        { onPress: () => console.log('bananas') },
+        { onPress: () => console.log('cherries') },
+        { onPress: () => console.log('dates') },
+    ]
 
-        return (
-            <StackedAreaChart
-                style={{ height: 200, paddingVertical: 16 }}
-                data={data}
-                keys={keys}
-                colors={colors}
-                curve={shape.curveNatural}
-                showGrid={false}
-                svgs={svgs}
-            />
-        )
-    }
+    return (
+        <StackedAreaChart
+            style={{ height: 200, paddingVertical: 16 }}
+            data={data}
+            keys={keys}
+            colors={colors}
+            curve={shape.curveNatural}
+            showGrid={false}
+            svgs={svgs}
+        />
+    )
 }
 ```
 
@@ -285,20 +300,17 @@ when trying to layout decorators. It does however call with the rest of the [com
 #### Example
 
 ```jsx
-import React from 'react'
 import { BarChart, Grid } from 'react-native-svg-charts'
 
-class BarChartExample extends React.PureComponent {
-    render() {
-        const fill = 'rgb(134, 65, 244)'
-        const data = [50, 10, 40, 95, -4, -24, null, 85, undefined, 0, 35, 53, -53, 24, 50, -20, -80]
+const BarChartExample = () => {
+    const fill = 'rgb(134, 65, 244)'
+    const data = [50, 10, 40, 95, -4, -24, null, 85, undefined, 0, 35, 53, -53, 24, 50, -20, -80]
 
-        return (
-            <BarChart style={{ height: 200 }} data={data} svg={{ fill }} contentInset={{ top: 30, bottom: 30 }}>
-                <Grid />
-            </BarChart>
-        )
-    }
+    return (
+        <BarChart style={{ height: 200 }} data={data} svg={{ fill }} contentInset={{ top: 30, bottom: 30 }}>
+            <Grid />
+        </BarChart>
+    )
 }
 ```
 
@@ -337,57 +349,54 @@ for each entry in each bar. Therefore each key entry can contain a complex objec
 #### Example
 
 ```jsx
-import React from 'react'
 import { StackedBarChart } from 'react-native-svg-charts'
 
-class StackedBarChartExample extends React.PureComponent {
-    render() {
-        const data = [
-            {
-                month: new Date(2015, 0, 1),
-                apples: 3840,
-                bananas: 1920,
-                cherries: 960,
-                dates: 400,
-                oranges: 400,
-            },
-            {
-                month: new Date(2015, 1, 1),
-                apples: 1600,
-                bananas: 1440,
-                cherries: 960,
-                dates: 400,
-            },
-            {
-                month: new Date(2015, 2, 1),
-                apples: 640,
-                bananas: 960,
-                cherries: 3640,
-                dates: 400,
-            },
-            {
-                month: new Date(2015, 3, 1),
-                apples: 3320,
-                bananas: 480,
-                cherries: 640,
-                dates: 400,
-            },
-        ]
+const StackedBarChartExample = () => {
+    const data = [
+        {
+            month: new Date(2015, 0, 1),
+            apples: 3840,
+            bananas: 1920,
+            cherries: 960,
+            dates: 400,
+            oranges: 400,
+        },
+        {
+            month: new Date(2015, 1, 1),
+            apples: 1600,
+            bananas: 1440,
+            cherries: 960,
+            dates: 400,
+        },
+        {
+            month: new Date(2015, 2, 1),
+            apples: 640,
+            bananas: 960,
+            cherries: 3640,
+            dates: 400,
+        },
+        {
+            month: new Date(2015, 3, 1),
+            apples: 3320,
+            bananas: 480,
+            cherries: 640,
+            dates: 400,
+        },
+    ]
 
-        const colors = ['#7b4173', '#a55194', '#ce6dbd', '#de9ed6']
-        const keys = ['apples', 'bananas', 'cherries', 'dates']
+    const colors = ['#7b4173', '#a55194', '#ce6dbd', '#de9ed6']
+    const keys = ['apples', 'bananas', 'cherries', 'dates']
 
-        return (
-            <StackedBarChart
-                style={{ height: 200 }}
-                keys={keys}
-                colors={colors}
-                data={data}
-                showGrid={false}
-                contentInset={{ top: 30, bottom: 30 }}
-            />
-        )
-    }
+    return (
+        <StackedBarChart
+            style={{ height: 200 }}
+            keys={keys}
+            colors={colors}
+            data={data}
+            showGrid={false}
+            contentInset={{ top: 30, bottom: 30 }}
+        />
+    )
 }
 ```
 
@@ -427,24 +436,21 @@ when trying to layout decorators. It does however call with the rest of the [com
 #### Example
 
 ```jsx
-import React from 'react'
 import { LineChart, Grid } from 'react-native-svg-charts'
 
-class LineChartExample extends React.PureComponent {
-    render() {
-        const data = [50, 10, 40, 95, -4, -24, 85, 91, 35, 53, -53, 24, 50, -20, -80]
+const LineChartExample = () => {
+    const data = [50, 10, 40, 95, -4, -24, 85, 91, 35, 53, -53, 24, 50, -20, -80]
 
-        return (
-            <LineChart
-                style={{ height: 200 }}
-                data={data}
-                svg={{ stroke: 'rgb(134, 65, 244)' }}
-                contentInset={{ top: 20, bottom: 20 }}
-            >
-                <Grid />
-            </LineChart>
-        )
-    }
+    return (
+        <LineChart
+            style={{ height: 200 }}
+            data={data}
+            svg={{ stroke: 'rgb(134, 65, 244)' }}
+            contentInset={{ top: 20, bottom: 20 }}
+        >
+            <Grid />
+        </LineChart>
+    )
 }
 ```
 
@@ -466,28 +472,25 @@ See more examples in the [examples repo](https://github.com/JesperLekland/react-
 #### Example
 
 ```jsx
-import React from 'react'
 import { PieChart } from 'react-native-svg-charts'
 
-class PieChartExample extends React.PureComponent {
-    render() {
-        const data = [50, 10, 40, 95, -4, -24, 85, 91, 35, 53, -53, 24, 50, -20, -80]
+const PieChartExample = () => {
+    const data = [50, 10, 40, 95, -4, -24, 85, 91, 35, 53, -53, 24, 50, -20, -80]
 
-        const randomColor = () => ('#' + ((Math.random() * 0xffffff) << 0).toString(16) + '000000').slice(0, 7)
+    const randomColor = () => ('#' + ((Math.random() * 0xffffff) << 0).toString(16) + '000000').slice(0, 7)
 
-        const pieData = data
-            .filter((value) => value > 0)
-            .map((value, index) => ({
-                value,
-                svg: {
-                    fill: randomColor(),
-                    onPress: () => console.log('press', index),
-                },
-                key: `pie-${index}`,
-            }))
+    const pieData = data
+        .filter((value) => value > 0)
+        .map((value, index) => ({
+            value,
+            svg: {
+                fill: randomColor(),
+                onPress: () => console.log('press', index),
+            },
+            key: `pie-${index}`,
+        }))
 
-        return <PieChart style={{ height: 200 }} data={pieData} />
-    }
+    return <PieChart style={{ height: 200 }} data={pieData} />
 }
 ```
 
@@ -521,14 +524,11 @@ class PieChartExample extends React.PureComponent {
 #### Example
 
 ```jsx
-import React from 'react'
 import { ProgressCircle } from 'react-native-svg-charts'
 
-class ProgressCircleExample extends React.PureComponent {
-    render() {
-        return <ProgressCircle style={{ height: 200 }} progress={0.7} progressColor={'rgb(134, 65, 244)'} />
-    }
-}
+const ProgressCircleExample = () => (
+    <ProgressCircle style={{ height: 200 }} progress={0.7} progressColor={'rgb(134, 65, 244)'} />
+)
 ```
 
 #### Props
@@ -562,39 +562,36 @@ If the chart has property `contentInset` set it's very important that the YAxis 
 #### Example
 
 ```jsx
-import React from 'react'
 import { LineChart, YAxis, Grid } from 'react-native-svg-charts'
 import { View } from 'react-native'
 
-class YAxisExample extends React.PureComponent {
-    render() {
-        const data = [50, 10, 40, 95, -4, -24, 85, 91, 35, 53, -53, 24, 50, -20, -80]
+const YAxisExample = () => {
+    const data = [50, 10, 40, 95, -4, -24, 85, 91, 35, 53, -53, 24, 50, -20, -80]
 
-        const contentInset = { top: 20, bottom: 20 }
+    const contentInset = { top: 20, bottom: 20 }
 
-        return (
-            <View style={{ height: 200, flexDirection: 'row' }}>
-                <YAxis
-                    data={data}
-                    contentInset={contentInset}
-                    svg={{
-                        fill: 'grey',
-                        fontSize: 10,
-                    }}
-                    numberOfTicks={10}
-                    formatLabel={(value) => `${value}ºC`}
-                />
-                <LineChart
-                    style={{ flex: 1, marginLeft: 16 }}
-                    data={data}
-                    svg={{ stroke: 'rgb(134, 65, 244)' }}
-                    contentInset={contentInset}
-                >
-                    <Grid />
-                </LineChart>
-            </View>
-        )
-    }
+    return (
+        <View style={{ height: 200, flexDirection: 'row' }}>
+            <YAxis
+                data={data}
+                contentInset={contentInset}
+                svg={{
+                    fill: 'grey',
+                    fontSize: 10,
+                }}
+                numberOfTicks={10}
+                formatLabel={(value) => `${value}ºC`}
+            />
+            <LineChart
+                style={{ flex: 1, marginLeft: 16 }}
+                data={data}
+                svg={{ stroke: 'rgb(134, 65, 244)' }}
+                contentInset={contentInset}
+            >
+                <Grid />
+            </LineChart>
+        </View>
+    )
 }
 ```
 
@@ -630,35 +627,32 @@ The XAxis also supports the `xAccessor` prop, if it's not supplied it will assum
 #### Example
 
 ```jsx
-import React from 'react'
 import { LineChart, XAxis, Grid } from 'react-native-svg-charts'
 import { View } from 'react-native'
 
-class XAxisExample extends React.PureComponent {
-    render() {
-        const data = [50, 10, 40, 95, -4, -24, 85, 91, 35, 53, -53, 24, 50, -20, -80]
+const XAxisExample = () => {
+    const data = [50, 10, 40, 95, -4, -24, 85, 91, 35, 53, -53, 24, 50, -20, -80]
 
-        return (
-            <View style={{ height: 200, padding: 20 }}>
-                <LineChart
-                    style={{ flex: 1 }}
-                    data={data}
-                    gridMin={0}
-                    contentInset={{ top: 10, bottom: 10 }}
-                    svg={{ stroke: 'rgb(134, 65, 244)' }}
-                >
-                    <Grid />
-                </LineChart>
-                <XAxis
-                    style={{ marginHorizontal: -10 }}
-                    data={data}
-                    formatLabel={(value, index) => index}
-                    contentInset={{ left: 10, right: 10 }}
-                    svg={{ fontSize: 10, fill: 'black' }}
-                />
-            </View>
-        )
-    }
+    return (
+        <View style={{ height: 200, padding: 20 }}>
+            <LineChart
+                style={{ flex: 1 }}
+                data={data}
+                gridMin={0}
+                contentInset={{ top: 10, bottom: 10 }}
+                svg={{ stroke: 'rgb(134, 65, 244)' }}
+            >
+                <Grid />
+            </LineChart>
+            <XAxis
+                style={{ marginHorizontal: -10 }}
+                data={data}
+                formatLabel={(value, index) => index}
+                contentInset={{ left: 10, right: 10 }}
+                svg={{ fontSize: 10, fill: 'black' }}
+            />
+        </View>
+    )
 }
 ```
 
@@ -694,15 +688,19 @@ Simply place it as child to the chart of your choice and (if necessary) set its 
 
 #### Props
 
-| Property   | Default                   | Description                                                                                                                                                                                                  |
-| ---------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| svg        | `{}`                      | an object containing all the props that should be passed down to the underlying `react-native-svg` component. [See available props](https://github.com/react-native-community/react-native-svg#common-props) |
-| direction  | Grid.Direction.HORIZONTAL | The direction of the grid lines.                                                                                                                                                                             |
-| belowChart | true                      | whether or not to render below the chart                                                                                                                                                                     |
+| Property   | Default                   | Description                                                                                                                                                                                            |
+| ---------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| svg        | `{}`                      | an object containing all the props that should be passed down to the underlying `react-native-svg` component. [See available props](https://github.com/software-mansion/react-native-svg#common-props) |
+| direction  | Grid.Direction.HORIZONTAL | The direction of the grid lines.                                                                                                                                                                       |
+| belowChart | true                      | whether or not to render below the chart                                                                                                                                                               |
 
 ### Examples
 
-There are tons of examples over at [react-native-svg-chart-examples](https://github.com/JesperLekland/react-native-svg-charts-examples)
+The most up-to-date examples are the stories in this repo — see [`storybook/stories`](./storybook/stories) and run them
+with `yarn storybook` (see [Running](#running)).
+
+There are also tons of examples over at [react-native-svg-chart-examples](https://github.com/JesperLekland/react-native-svg-charts-examples),
+though that repo targets version 5 and is no longer updated.
 
 ## License
 
