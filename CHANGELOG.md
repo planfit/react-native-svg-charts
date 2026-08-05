@@ -1,3 +1,9 @@
+# 6.0.0
+
+-   React Native 0.83 / React 19 지원 (#1)
+-   Storybook 온디바이스(`@storybook/react-native`) 방식으로 전환
+-   `react-native-builder-bob` 기반 사전 빌드 `lib/` 배포, `prepare` 스크립트 제거 (pnpm strict 환경 대응)
+
 # 5.3.0
 
 ### Contributions
